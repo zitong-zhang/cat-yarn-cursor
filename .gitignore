@@ -1,0 +1,8 @@
+.DS_Store
+/.work/
+/.build/
+/dist/
+/HANDOFF.md
+/参考视频.mp4
+*.xcuserstate
+*.dSYM/
