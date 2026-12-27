@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP=dist/YarnCat.app
 VERSION=$(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")
+minimum=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+cmp Resources/Info.plist "$APP/Contents/Info.plist" || { echo 'Rebuild YarnCat before packaging.' >&2; exit 1; }
 NAME="YarnCat-$VERSION-universal"
 DMGBUILD=${DMGBUILD:-.build/pack-tools/bin/dmgbuild}
 if [[ ! -x "$DMGBUILD" ]]; then
@@ -11,7 +13,7 @@ if [[ ! -x "$DMGBUILD" ]]; then
 fi
 lipo "$APP/Contents/MacOS/YarnCat" -verify_arch arm64 x86_64
 codesign --verify --strict --deep "$APP"
-swiftc -swift-version 5 -target "$(uname -m)-apple-macos13.0" Sources/Core/*.swift Sources/Art/*.swift \
+swiftc -swift-version 5 -target "$(uname -m)-apple-macos$minimum" Sources/Core/*.swift Sources/Art/*.swift \
     Tools/Canvas.swift Tools/Installer.swift -o .build/installer-art
 .build/installer-art
 ditto -c -k --keepParent --norsrc "$APP" ".build/$NAME.zip"

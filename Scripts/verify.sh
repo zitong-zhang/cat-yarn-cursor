@@ -3,6 +3,27 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
 name="YarnCat-$version-universal"
+minimum=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+if [[ "$minimum" != 12.0 ]]; then
+    echo "Expected macOS 12.0 in Info.plist, got $minimum." >&2
+    exit 1
+fi
+cmp Resources/Info.plist dist/YarnCat.app/Contents/Info.plist
+binary=dist/YarnCat.app/Contents/MacOS/YarnCat
+for arch in arm64 x86_64; do
+    minos=$(xcrun vtool -arch "$arch" -show-build "$binary" | awk '$1 == "minos" {print $2}')
+    if [[ "$minos" != "$minimum" ]]; then
+        echo "Expected $arch macOS $minimum, got $minos." >&2
+        exit 1
+    fi
+    # Monterey has ServiceManagement but no SMAppService class. A strong
+    # reference would break launch before the runtime availability check.
+    xcrun nm -arch "$arch" -um "$binary" | awk '
+        /SMAppService/ && !/weak external/ { print "Unexpected required import:", $0; failed = 1 }
+        END { exit failed }
+    '
+    echo "Verified $arch macOS $minos and optional login service."
+done
 temp=$(mktemp -d "${TMPDIR:-/tmp}/YarnCat-check.XXXXXX")
 mounted=0
 cleanup() {
@@ -12,7 +33,7 @@ cleanup() {
     rm -rf "$temp"
 }
 trap cleanup EXIT
-(cd dist && shasum -a 256 -c SHA256SUMS.txt)
+(cd dist && shasum -a 256 "$name.dmg" "$name.zip" | cmp - SHA256SUMS.txt)
 ditto -x -k "dist/$name.zip" "$temp/unpacked"
 hdiutil verify "dist/$name.dmg"
 mkdir -p "$temp/volume"

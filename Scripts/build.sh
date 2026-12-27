@@ -8,19 +8,20 @@ mkdir -p "$ICON" dist
 ARCHS=${ARCHS:-"arm64 x86_64"}
 SDK=$(xcrun --sdk macosx --show-sdk-path)
 HOST=$(uname -m)
-flags=(-swift-version 5 -sdk "$SDK")
+minimum=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+flags=(-swift-version 5 -sdk "$SDK" -warnings-as-errors)
 sources=(Sources/Core/*.swift Sources/Art/*.swift Sources/Desktop/*.swift Sources/main.swift)
-if [[ ! -f "$BUILD/YarnCat.icns" ]] || find Sources/Art Sources/Core Tools/{Icon,Canvas}.swift -newer "$BUILD/YarnCat.icns" | grep -q .; then
-    xcrun swiftc "${flags[@]}" -target "$HOST-apple-macos13.0" Sources/Core/*.swift Sources/Art/*.swift Tools/{Icon,Canvas}.swift -o "$BUILD/icon-tool"
+if [[ ! -f "$BUILD/YarnCat.icns" ]] || find Sources/Art Sources/Core Tools/{Icon,Canvas}.swift Resources/Info.plist -newer "$BUILD/YarnCat.icns" | grep -q .; then
+    xcrun swiftc "${flags[@]}" -target "$HOST-apple-macos$minimum" Sources/Core/*.swift Sources/Art/*.swift Tools/{Icon,Canvas}.swift -o "$BUILD/icon-tool"
     "$BUILD/icon-tool" "$ICON"
     iconutil -c icns "$ICON" -o "$BUILD/YarnCat.icns"
 fi
 bins=()
 for arch in $ARCHS; do
     case "$arch" in arm64|x86_64) ;; *) echo "Unknown architecture $arch" >&2; exit 1;; esac
-    echo "Building YarnCat for $arch"
+    echo "Building YarnCat for $arch, macOS $minimum+"
     bin="$BUILD/YarnCat-$arch"
-    xcrun swiftc "${flags[@]}" -target "$arch-apple-macos13.0" -module-name YarnCat \
+    xcrun swiftc "${flags[@]}" -target "$arch-apple-macos$minimum" -module-name YarnCat \
         -O -whole-module-optimization "${sources[@]}" -o "$bin"
     bins+=("$bin")
 done

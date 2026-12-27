@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 
 // Runs the real AppKit controls offscreen. The desktop pointer, application
 // preferences, accessibility permission and system login items are untouched.
@@ -8,13 +7,40 @@ import ServiceManagement
         if !ok() { print("Failed: " + what); exit(1) }
     }
 
+    // Exercise both layouts even on a build host newer than Monterey.
+    static func loginControls() {
+        var opened = 0
+        let manual = LoginItem(state: LoginItem.monterey.state, change: { opened += 1 })
+        let legacy = SettingsController(Appearance(), loginItem: manual)
+        let views = legacy.view.subviews
+        check(views.compactMap { $0 as? NSSwitch }.count == 2, "no misleading login switch on Monterey")
+        guard let button = views.compactMap({ $0 as? ArtButton }).first(where: { $0.title == "设置登录时启动" })
+        else { print("Missing Monterey login settings button"); exit(1) }
+        check(button.sendAction(button.action, to: button.target) && opened == 1, "Monterey login instructions")
+        check(legacy.settings == Appearance(), "login instructions leave preferences alone")
+
+        var state = NSControl.StateValue.off
+        let automatic = LoginItem(state: { state }, change: { state = .on })
+        let modern = SettingsController(Appearance(), loginItem: automatic)
+        let switches = modern.view.subviews.compactMap { $0 as? NSSwitch }
+        check(switches.count == 3 && switches[2].state == .off, "initial login status")
+        let toggle = switches[2]
+        check(toggle.sendAction(toggle.action, to: toggle.target) && toggle.state == .on, "login switch refresh")
+    }
+
     static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let suite = "YarnCat.UITests." + UUID().uuidString
         let store = UserDefaults(suiteName: suite)!
         defer { store.removePersistentDomain(forName: suite) }
-        let original = SMAppService.mainApp.status
+        let original = LoginItem.current.state?()
+        if #available(macOS 13.0, *) {
+            check(original != nil, "system login service available")
+        } else {
+            check(original == nil, "Monterey uses System Preferences")
+        }
+        loginControls()
         let settings = SettingsController(Appearance())
         let panel = NSPanel(
             contentRect: CGRect(origin: .zero, size: SettingsController.panelSize),
@@ -48,7 +74,7 @@ import ServiceManagement
         settings.view.layoutSubtreeIfNeeded()
         let buttons = settings.view.subviews.compactMap { $0 as? ArtButton }
         let toggles = settings.view.subviews.compactMap { $0 as? NSSwitch }
-        check(toggles.count == 3, "switches")
+        check(toggles.count == (original == nil ? 2 : 3), "switches")
         func select(_ label: String) {
             guard let button = buttons.first(where: { $0.title == label }) else {
                 print("Missing " + label); exit(1)
@@ -107,9 +133,9 @@ import ServiceManagement
             print("No help page"); exit(1)
         }
         check(back.sendAction(back.action, to: back.target) && !settings.stage.isHidden, "help returns")
-        check(original == SMAppService.mainApp.status, "no change to login status")
+        check(original == LoginItem.current.state?(), "no change to login status")
         settings.stage.stop()
         panel.close()
-        print("Passed AppKit controls, 49 combinations, 4 sizes, 6 demos, preferences and overlay checks.")
+        print("Passed both login layouts, 49 combinations, 4 sizes, 6 demos, preferences and AppKit overlays.")
     }
 }

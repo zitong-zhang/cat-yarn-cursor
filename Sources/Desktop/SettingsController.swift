@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 
 final class SettingsController: NSViewController {
     static let panelSize = NSSize(width: 400, height: 566)
@@ -17,10 +16,12 @@ final class SettingsController: NSViewController {
     private let visibility = NSSwitch()
     private let playful = NSSwitch()
     private let login = NSSwitch()
+    private let loginItem: LoginItem
     private var helpPage: PaperView?
 
-    init(_ value: Appearance) {
+    init(_ value: Appearance, loginItem: LoginItem = .current) {
         settings = value
+        self.loginItem = loginItem
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -103,7 +104,16 @@ final class SettingsController: NSViewController {
         addSwitch(playful, 137, 486, #selector(togglePlay), label: "互动彩蛋")
         playful.toolTip = "左右摇动触发撒娇和晕倒，中键触发喵喵"
         label("登录时启动", 217, 488, 124, 13, .medium)
-        addSwitch(login, 342, 486, #selector(toggleLogin), label: "登录时启动")
+        if loginItem.state != nil {
+            addSwitch(login, 342, 486, #selector(toggleLogin), label: "登录时启动")
+        } else {
+            let button = ArtButton(
+                .link("gearshape", "设置…"), label: "设置登录时启动",
+                frame: CGRect(x: 307, y: 483, width: 77, height: 29)
+            ) { [weak self] in self?.toggleLogin() }
+            button.toolTip = "在系统偏好设置的“用户与群组”中添加或移除登录项"
+            view.addSubview(button)
+        }
         divider(521)
         let how = ArtButton(
             .link("questionmark.circle", "玩法说明"), label: "玩法说明",
@@ -158,25 +168,15 @@ final class SettingsController: NSViewController {
         }
         visibility.state = settings.visible ? .on : .off
         playful.state = settings.playful ? .on : .off
-        switch SMAppService.mainApp.status {
-        case .enabled: login.state = .on
-        case .requiresApproval: login.state = .mixed
-        default: login.state = .off
-        }
+        if let state = loginItem.state { login.state = state() }
     }
 
     @objc private func toggleVisibility() { change { $0.visible.toggle() } }
     @objc private func togglePlay() { change { $0.playful.toggle() } }
 
     @objc private func toggleLogin() {
-        let item = SMAppService.mainApp
         do {
-            if item.status == .enabled {
-                try item.unregister()
-            } else if item.status != .requiresApproval {
-                try item.register()
-            }
-            if item.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            try loginItem.change()
         } catch {
             let alert = NSAlert()
             alert.messageText = "暂时无法更改登录项"

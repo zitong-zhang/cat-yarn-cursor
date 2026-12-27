@@ -5,21 +5,26 @@
 <p align="center">移动鼠标，小猫追着毛球跑。停一会儿，它就趴在旁边睡着了。</p>
 
 <p align="center">
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.0.0/YarnCat-1.0.0-universal.dmg"><strong>下载 Mac 安装包（DMG）</strong></a>
+  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.dmg"><strong>下载 Mac 安装包（DMG）</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.0.0/YarnCat-1.0.0-universal.zip">下载 ZIP</a>
+  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.zip">下载 ZIP</a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/latest">版本说明与校验值</a>
+  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/tag/v1.1.0">版本说明与校验值</a>
 </p>
-<p align="center">macOS 13 及以上 · Apple Silicon 和 Intel 通用 · 本地签名，未经 Apple 公证</p>
+<p align="center">v1.1.0 · macOS 12.0 Monterey 及以上 · Apple Silicon 和 Intel 通用 · 本地签名，未经 Apple 公证</p>
 
 <p align="center"><img src="Docs/demo.gif" width="680" alt="互动预览中，七只小猫依次演示追逐、拍球、翻滚、转圈冒爱心、喵喵气泡、扑球和睡觉"></p>
 
 ## 安装与首次打开
 
-1. 双击 DMG，把 **YarnCat** 拖到右侧的「应用程序」。如果下载的是 ZIP，先解压，再把 `YarnCat.app` 拖入「应用程序」。
-2. 从「应用程序」打开。这个版本带有本地 ad hoc 签名，没有 Developer ID 签名或 Apple 公证。若 macOS 拦截，请先确认下载来源和校验值。确认信任后，在「系统设置 → 隐私与安全性」找到本应用的「仍要打开」并确认。详见 [Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)。请保留系统安全设置。
+1. 双击 DMG，把 **YarnCat** 拖到右侧的「应用程序」。如果下载的是 ZIP，先解压，再把 `YarnCat.app` 拖入「应用程序」。从旧版升级时先退出，再替换原应用。原有配色、大小和显示偏好会保留。
+2. 从「应用程序」打开。这个版本采用本地 ad hoc 签名，没有 Developer ID 签名或 Apple 公证。若系统提示无法验证开发者，先确认下载来源并核对 [SHA-256 校验值](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/SHA256SUMS.txt)。确认信任后，按下表操作。无需关闭系统安全保护。
 3. 第一次打开时，在小房间里移动鼠标、右击或滚动就能试动作。选好猫咪和毛球，**关掉设置窗口就会回到桌面**。以后点菜单栏的猫头即可重新设置。若菜单栏没有空间，可以点程序坞图标，或从「应用程序」再次打开。
+
+| 系统 | 首次打开遇到开发者验证提示时 |
+| --- | --- |
+| [macOS 12 Monterey](https://support.apple.com/zh-cn/guide/mac-help/mh40616/12.0/mac/12.0) | 在访达中按住 Control 点按 YarnCat，选「打开」并确认。也可在「系统偏好设置 → 安全性与隐私 → 通用」中选「仍要打开」。 |
+| [macOS 13 及以上](https://support.apple.com/zh-cn/102445) | 尝试打开一次后，前往「系统设置 → 隐私与安全性」，找到 YarnCat，选「仍要打开」并确认。 |
 
 ## 桌面上的样子
 
@@ -40,9 +45,9 @@
 ## 选一只猫，配一颗球
 
 <p align="center">
-  <img src="Docs/settings-light.png" width="335" alt="浅色设置，橘猫和晴空蓝毛球">
+  <img src="Docs/settings-light.png" width="335" alt="浅色设置，橘猫和晴空蓝毛球，登录时启动旁为 Monterey 的设置入口">
   &nbsp;
-  <img src="Docs/settings-dark.png" width="335" alt="深色设置，三花和草莓红毛球">
+  <img src="Docs/settings-dark.png" width="335" alt="深色设置，三花和草莓红毛球，登录时启动旁为 macOS 13 及以上的开关">
 </p>
 
 - **猫咪**有小黑、雪球、橘子、蓝灰、奶牛、三花、暹罗。不同花色有各自的眼睛、脸部花纹、爪子和尾巴。
@@ -50,7 +55,15 @@
 - **随机搭配**可以同时换猫和球。共 49 种组合，另有迷你、标准、大号、特大四档。选择即时预览，退出后会保留。
 - **互动彩蛋**可以关闭晃动和中键反应。所有动作都没有声音。开启 macOS「减弱动态效果」后，翻滚和旋转会减轻。
 - **桌面显示**可以临时隐藏。右击菜单栏猫头也能快速显示、隐藏或退出。隐藏时停止绘制并移除鼠标监听。
-- **登录时启动**默认关闭。先将应用放入「应用程序」再开启。若系统要求确认，请在系统设置的「登录项」中批准。卸载前可关闭这一项，退出后将应用移入废纸篓。
+
+### 登录时启动
+
+默认关闭。先将 YarnCat 放进「应用程序」，再按对应系统设置。
+
+- **macOS 12 Monterey** 在「登录时启动」旁点「设置…」，选择「打开用户与群组」。选中当前账户，在「登录项」中点「＋」添加 YarnCat。要关闭时，选中 YarnCat 后点「－」。也可以直接从「系统偏好设置」进入[用户与群组](https://support.apple.com/zh-cn/guide/mac-help/mh15189/12.0/mac/12.0)。
+- **macOS 13 及以上** 直接使用「登录时启动」开关。若系统要求确认，请在系统设置的「登录项」中批准。
+
+卸载时先移除登录项或关闭开关，再退出并将应用移入废纸篓。
 
 ## 本地运行
 
@@ -58,7 +71,7 @@
 
 ## 从源码构建
 
-在安装了 Xcode 或 Command Line Tools 的 Mac 上运行。发布版使用 Swift 6.2 工具链、Swift 5 语言模式构建。
+在安装了 Xcode 或 Command Line Tools 的 Mac 上运行。发布版使用 Swift 6.2 工具链和 Swift 5 语言模式。各脚本从 `Resources/Info.plist` 的 `LSMinimumSystemVersion` 读取部署目标（12.0）。
 
 ```sh
 ./Scripts/test.sh
@@ -77,8 +90,10 @@ python3 -m venv .build/pack-tools
 ./Scripts/verify.sh
 ```
 
-验证脚本检查校验值、挂载 DMG、解压 ZIP、核对跳转到「应用程序」的链接，比较复制前后的文件并验证两种架构的签名。生成演示动图可运行 `./Scripts/demo.sh`，需安装 ffmpeg。
+验证脚本核对应用声明与两种架构的 Mach-O 最低版本均为 12.0，并检查 `SMAppService` 没有被强制链接。它还会校验 SHA-256、挂载 DMG、解压 ZIP、核对「应用程序」链接、比较复制前后的文件并验证签名。生成演示动图可运行 `./Scripts/demo.sh`，需安装 ffmpeg。
 
 ### 实测范围
 
-在 Apple M4 上原生启动 arm64，并通过 Rosetta 启动 x86_64。检查了实际窗口的点击穿透、动作切换、配色保存、隐藏与退出。独立 Intel Mac、多台实体显示器和重新登录后的自动启动尚未实测。
+v1.1.0 在 Apple M4（macOS 27.3）上从 DMG 复制后原生启动 arm64，从 ZIP 解压后通过 Rosetta 启动 x86_64，两者均正常退出。两种架构都通过了动作、渲染、偏好和 AppKit 测试，覆盖 49 种配色、四档大小、六种预览及两套登录控件。另在本机加载了 Monterey 界面，检查提示框和取消操作。
+
+尚未在运行 macOS 12 的设备或独立 Intel Mac 上实测，也未验证实体多屏和重新登录后的自动启动。
