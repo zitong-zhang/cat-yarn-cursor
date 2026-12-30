@@ -4,21 +4,25 @@
 <h1 align="center">毛球与猫 · YarnCat</h1>
 <p align="center">移动鼠标，小猫追着毛球跑。停一会儿，它就趴在旁边睡着了。</p>
 
-<p align="center">
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.dmg"><strong>下载 Mac 安装包（DMG）</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.zip">下载 ZIP</a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/zitong-zhang/cat-yarn-cursor/releases/tag/v1.1.0">版本说明与校验值</a>
-</p>
-<p align="center">v1.1.0 · macOS 12.0 Monterey 及以上 · Apple Silicon 和 Intel 通用 · 本地签名，未经 Apple 公证</p>
+## 下载 YarnCat 1.1.0
+
+点屏幕左上角的苹果菜单，打开「关于本机」，按 macOS 版本选一行。两个版本都支持 Apple 芯片和 Intel，只需安装其中一个。
+
+| 「关于本机」中的系统版本 | 推荐安装包 | 备用压缩包 |
+| --- | --- | --- |
+| **macOS 12.x Monterey** | [下载 Monterey 版 DMG](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.dmg) | [下载 Monterey 版 ZIP](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-universal.zip) |
+| **macOS 13 及以上** | [下载 13+ 版 DMG](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-macOS13-universal.dmg) | [下载 13+ 版 ZIP](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/YarnCat-1.1.0-macOS13-universal.zip) |
+
+[夸克网盘备用下载](https://pan.quark.cn/s/528c28de0a66) · [SHA-256 校验值](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/SHA256SUMS-both.txt) · [版本说明](https://github.com/zitong-zhang/cat-yarn-cursor/releases/tag/v1.1.0)
+
+两个版本的功能相同。Monterey 版最低支持 macOS 12.0，也可在更新系统上运行，已安装 1.1.0 的用户无需重装。应用采用本地签名，未经 Apple 公证。
 
 <p align="center"><img src="Docs/demo.gif" width="680" alt="互动预览中，七只小猫依次演示追逐、拍球、翻滚、转圈冒爱心、喵喵气泡、扑球和睡觉"></p>
 
 ## 安装与首次打开
 
 1. 双击 DMG，把 **YarnCat** 拖到右侧的「应用程序」。如果下载的是 ZIP，先解压，再把 `YarnCat.app` 拖入「应用程序」。从旧版升级时先退出，再替换原应用。原有配色、大小和显示偏好会保留。
-2. 从「应用程序」打开。这个版本采用本地 ad hoc 签名，没有 Developer ID 签名或 Apple 公证。若系统提示无法验证开发者，先确认下载来源并核对 [SHA-256 校验值](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/SHA256SUMS.txt)。确认信任后，按下表操作。无需关闭系统安全保护。
+2. 从「应用程序」打开。这个版本采用本地 ad hoc 签名，没有 Developer ID 签名或 Apple 公证。若系统提示无法验证开发者，先确认下载来源并核对 [SHA-256 校验值](https://github.com/zitong-zhang/cat-yarn-cursor/releases/download/v1.1.0/SHA256SUMS-both.txt)。确认信任后，按下表操作。无需关闭系统安全保护。
 3. 第一次打开时，在小房间里移动鼠标、右击或滚动就能试动作。选好猫咪和毛球，**关掉设置窗口就会回到桌面**。以后点菜单栏的猫头即可重新设置。若菜单栏没有空间，可以点程序坞图标，或从「应用程序」再次打开。
 
 | 系统 | 首次打开遇到开发者验证提示时 |
@@ -92,8 +96,25 @@ python3 -m venv .build/pack-tools
 
 验证脚本核对应用声明与两种架构的 Mach-O 最低版本均为 12.0，并检查 `SMAppService` 没有被强制链接。它还会校验 SHA-256、挂载 DMG、解压 ZIP、核对「应用程序」链接、比较复制前后的文件并验证签名。生成演示动图可运行 `./Scripts/demo.sh`，需安装 ffmpeg。
 
+### 构建 macOS 13 及以上版本
+
+默认构建对应上表的 Monterey 版。第二个版本使用相同的 v1.1.0 源码，在独立目录中把最低系统改为 13.0 后重新编译。以下命令保留原有的 12.0 产物。两个版本在脚本中使用相同的基础文件名，发布时为 13 版增加了 `-macOS13` 标识。
+
+```sh
+modern=$(mktemp -d)
+git archive v1.1.0 | tar -x -C "$modern"
+packtool="$PWD/.build/pack-tools/bin/dmgbuild"
+(
+    cd "$modern" || exit 1
+    plutil -replace LSMinimumSystemVersion -string 13.0 Resources/Info.plist
+    ./Scripts/build.sh && DMGBUILD="$packtool" ./Scripts/package.sh
+)
+```
+
 ### 实测范围
 
-v1.1.0 在 Apple M4（macOS 27.3）上从 DMG 复制后原生启动 arm64，从 ZIP 解压后通过 Rosetta 启动 x86_64，两者均正常退出。两种架构都通过了动作、渲染、偏好和 AppKit 测试，覆盖 49 种配色、四档大小、六种预览及两套登录控件。另在本机加载了 Monterey 界面，检查提示框和取消操作。
+两套 DMG、ZIP 都经过签名与文件一致性检查，两个架构的最低版本分别为 12.0 和 13.0。新增的 13 版在 M4（macOS 27.3.1）上通过 DMG 原生启动和 ZIP 的 Rosetta 启动测试，两次都正常退出。
+
+Monterey 版在 Apple M4（macOS 27.3）上从 DMG 复制后原生启动 arm64，从 ZIP 解压后通过 Rosetta 启动 x86_64，两者均正常退出。两种架构都通过了动作、渲染、偏好和 AppKit 测试，覆盖 49 种配色、四档大小、六种预览及两套登录控件。另在本机加载了 Monterey 界面，检查提示框和取消操作。
 
 尚未在运行 macOS 12 的设备或独立 Intel Mac 上实测，也未验证实体多屏和重新登录后的自动启动。
